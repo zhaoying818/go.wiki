@@ -80,22 +80,22 @@ The "Quick Start" and "New Concepts" sections are particularly important for som
 
 #### Example
 
-The details are covered in the remainder of this page, but here is a simple example of creating a module from scratch.
+这里是一个从零开始创建模块的简单示例，详细信息将在本页的其余部分中介绍。
 
-Create a directory outside of your GOPATH:
+GOPATH目录外创建一个目录:
 ```
 $ mkdir -p /tmp/scratchpad/hello
 $ cd /tmp/scratchpad/hello
 ```
 
-Initialize a new module:
+初始化一个新的module:
 ```
 $ go mod init github.com/you/hello
 
 go: creating new go.mod: module github.com/you/hello
 ```
 
-Write your code:
+编写代码:
 ```
 $ cat <<EOF > hello.go
 package main
@@ -119,7 +119,7 @@ $ ./hello
 Hello, world.
 ```
 
-The `go.mod` file was updated to include explicit versions for your dependencies, where `v1.5.2` here is a [semver](https://semver.org) tag:
+`go.mod`文件会更新，其中包含了依赖的显式版本，这里的`v1.5.2`是一个[语义化版本](https://semver.org) tag:
 ```
 $ cat go.mod
 
@@ -128,17 +128,25 @@ module github.com/you/hello
 require rsc.io/quote v1.5.2
 ```
 
-#### Daily Workflow
+#### 日常工作流
 
-Note there was no `go get` required in the example above. 
-
-Your typical day-to-day workflow can be:
+注意，上面的示例中不需要`go get`。
+ 
+您的典型日常工作流如下:
 
 * Add import statements to your `.go` code as needed.
 * Standard commands like `go build` or `go test` will automatically add new dependencies as needed to satisfy imports (updating `go.mod` and downloading the new dependencies).
 * When needed, more specific versions of dependencies can be chosen with commands such as `go get foo@v1.2.3`, `go get foo@master`, `go get foo@e3702bed2`, or by editing `go.mod` directly.
 
-A brief tour of other common functionality you might use:
+
+Add import statements to your `.go` code as needed.
+* Standard commands like `go build` or `go test` will automatically add new dependencies as needed to satisfy imports (updating `go.mod` and downloading the new dependencies).
+* When needed, more specific versions of dependencies can be chosen with commands such as `go get foo@v1.2.3`, `go get foo@master`, `go get foo@e3702bed2`, or by editing `go.mod` directly.
+* 根据需要将import语句添加到`.go`代码中。
+* 标准命令如`go build`或`go test`将根据需要自动添加新的依赖项以满足imports（更新`go.mod`并下载新的依赖项）。
+* 在需要时，可以使用诸如`go get foo@v1.2.3`、`go get foo@master`、`go get foo@e3702bed2`或直接编辑`go.mod`等命令选择更具体的依赖项版本。
+
+简要介绍您可能使用的其他常见功能：
 
 * `go list -m all` — View final versions that will be used in a build for all direct and indirect dependencies ([details](https://github.com/golang/go/wiki/Modules#version-selection))
 * `go list -u -m all` — View available minor and patch upgrades for all direct and indirect dependencies ([details](https://github.com/golang/go/wiki/Modules#how-to-upgrade-and-downgrade-dependencies))
