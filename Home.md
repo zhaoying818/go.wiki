@@ -133,15 +133,6 @@ require rsc.io/quote v1.5.2
 注意，上面的示例中不需要`go get`。
  
 您的典型日常工作流如下:
-
-* Add import statements to your `.go` code as needed.
-* Standard commands like `go build` or `go test` will automatically add new dependencies as needed to satisfy imports (updating `go.mod` and downloading the new dependencies).
-* When needed, more specific versions of dependencies can be chosen with commands such as `go get foo@v1.2.3`, `go get foo@master`, `go get foo@e3702bed2`, or by editing `go.mod` directly.
-
-
-Add import statements to your `.go` code as needed.
-* Standard commands like `go build` or `go test` will automatically add new dependencies as needed to satisfy imports (updating `go.mod` and downloading the new dependencies).
-* When needed, more specific versions of dependencies can be chosen with commands such as `go get foo@v1.2.3`, `go get foo@master`, `go get foo@e3702bed2`, or by editing `go.mod` directly.
 * 根据需要将import语句添加到`.go`代码中。
 * 标准命令如`go build`或`go test`将根据需要自动添加新的依赖项以满足imports（更新`go.mod`并下载新的依赖项）。
 * 在需要时，可以使用诸如`go get foo@v1.2.3`、`go get foo@master`、`go get foo@e3702bed2`或直接编辑`go.mod`等命令选择更具体的依赖项版本。
