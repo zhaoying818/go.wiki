@@ -1,7 +1,7 @@
 # Go 1.11 Modules
 根据[提议](https://golang.org/design/24301-versioned-go),Go 1.11包括了对版本化模块的初步支持。模块是Go 1.11中的一个实验性选择加入的功能，并[计划](https://blog.golang.org/modules2019)在Go 1.13整合反馈并最终确定功能。尽管某些细节可能会改变，但后续版本将支持使用Go 1.11或1.12定义的模块。
 
-最初的原型（`vgo`）于2018年2月[发布](https://research.swtch.com/vgo)。2018年7月，对版本化模块的支持[登陆](https://groups.google.com/d/msg/golang-dev/a5PqQuBljF4/61QK4JdtBgAJ)主存储库。Go 1.11于2018年8月发布。
+最初的原型（`vgo`）于2018年2月[发布](https://research.swtch.com/vgo)。2018年7月，对版本化模块的支持[合入](https://groups.google.com/d/msg/golang-dev/a5PqQuBljF4/61QK4JdtBgAJ)主库。Go 1.11于2018年8月发布。
 
 请通过现有提[issues](https://github.com/golang/go/wiki/Modules#github-issues)或 [experience reports](https://github.com/golang/go/wiki/ExperienceReports)提供对于modules的反馈。
 
