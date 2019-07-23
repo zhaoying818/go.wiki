@@ -157,7 +157,6 @@ require rsc.io/quote v1.5.2
 
 ## 新概念
 
-These sections provide a high-level introduction to the main new concepts. For more details and rationale, please see  this 40-minute introductory [video by Russ Cox describing the philosophy behind the design](https://www.youtube.com/watch?v=F8nrpe0XWRg&list=PLq2Nv-Sh8EbbIjQgDzapOFeVfv5bGOoPE&index=3&t=0s), the [official proposal document](https://golang.org/design/24301-versioned-go), or the more detailed initial [vgo blog series](https://research.swtch.com/vgo).
 这些部分提供了对主要新概念的高级介绍。欲了解更多细节和理由，请参阅这40分钟的介绍性视频[Russ Cox描述设计背后的理念](https://www.youtube.com/watch？v=f8nrpe0xwrg&list=plq2nv-sh8ebbijqgdzapofeffvvvv5bgoope&index=3&t=0s)，[官方提议文件](https://golang.org/design/24301-versioned-go)，或更详细的起源[vgo blog series](https://research.swtch.com/vgo)。
 
 ### Modules
@@ -205,16 +204,13 @@ repo/
     └── foo.go
 ```
 
-In Go source code, packages are imported using the full path including the module path. For example, if a module declared its identity in its `go.mod` as `module example.com/my/module`, a consumer could do:
-
-In Go source code, packages are imported using the full path including the module path. For example, if a module declared its identity in its `go.mod` as `module example.com/my/module`, a consumer could do:
 在go源代码中，包是使用完整路径（包括模块路径）导入的。例如，如果一个模块在其`go.mod`中声明其标识为`module example.com/my/module`，则用户可以执行以下操作：
 ```
 import "example.com/my/module/mypkg"
 ```
 这将从`example.com/my/module`模块导入`mypkg`包。
 
-`exclude`和`replace`指令仅在当前模块（主模块）上起作用。`在构建主模块时，主模块以外的模块中的`exclude`和`replace`指令将被忽略。因此，`replace`和`exclude`语句允许主模块完全控制自己的构建，而不受依赖项的完全控制。(参见[下面的FAQ](https://github.com/golang/go/wiki/modules when-should-i-use-the-replace-directive)了解何时使用`replace`指令)。
+`exclude`和`replace`指令仅在当前模块（主模块）上起作用。`在构建主模块时，主模块以外的模块中的`exclude`和`replace`指令将被忽略。因此，`replace`和`exclude`语句允许主模块完全控制自己的构建，而不受依赖项的完全控制。(参见[下面的FAQ](https://github.com/golang/go/wiki/modules#when-should-i-use-the-replace-directive)了解何时使用`replace`指令)。
 
 ### 版本选择
 
