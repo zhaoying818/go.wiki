@@ -111,7 +111,7 @@ func main() {
 EOF
 ```
 
-Build and run:
+构建并运行:
 ```
 $ go build 
 $ ./hello
@@ -139,40 +139,50 @@ require rsc.io/quote v1.5.2
 
 简要介绍您可能使用的其他常见功能：
 
-* `go list -m all` — View final versions that will be used in a build for all direct and indirect dependencies ([details](https://github.com/golang/go/wiki/Modules#version-selection))
-* `go list -u -m all` — View available minor and patch upgrades for all direct and indirect dependencies ([details](https://github.com/golang/go/wiki/Modules#how-to-upgrade-and-downgrade-dependencies))
-* `go get -u` or `go get -u=patch` — Update all direct and indirect dependencies to latest minor or patch upgrades (pre-releases are ignored) ([details](https://github.com/golang/go/wiki/Modules#how-to-upgrade-and-downgrade-dependencies))
-* `go build ./...` or `go test ./...` — Build or test all packages in the module when run from the module root directory ([details](https://github.com/golang/go/wiki/Modules#how-to-define-a-module))
-* `go mod tidy` — Prune any no-longer-needed dependencies from `go.mod` and add any dependencies needed for other combinations of OS, architecture, and build tags ([details](https://github.com/golang/go/wiki/Modules#how-to-prepare-for-a-release))
-* `replace` directive or `gohack` — Use a fork, local copy or exact version of a dependency ([details](https://github.com/golang/go/wiki/Modules#when-should-i-use-the-replace-directive))
-* `go mod vendor` — Optional step to create a `vendor` directory ([details](https://github.com/golang/go/wiki/Modules#how-do-i-use-vendoring-with-modules-is-vendoring-going-away))
+*`go list-m all`-查看构建中所有直接和间接依赖的最终版本([详细信息](https://github.com/golang/go/wiki/Modules#version-selection))
 
-After reading the next four sections on "New Concepts", you will have enough information to get started with modules for most projects. It is also useful to review the [Table of Contents](https://github.com/golang/go/wiki/Modules#table-of-contents) above (including the FAQ one-liners there) to familiarize yourself with the list of more detailed topics. 
+*`go list-u-m all`-查看所有的直接和间接依赖的可用次要版本和补丁升级([详细信息](https://github.com/golang/go/wiki/Modules#how-to-upgrade-and-downgrade-dependencies))
 
-## New Concepts
+*`go get-u`或'go get-u=patch`-将所有直接和间接依赖更新为最新的次要版本或补丁升级（忽略预发布版本）([详细信息](https://github.com/golang/go/wiki/Modules#how-to-upgrade-and-downgrade-dependencies))
+
+*`go build./…`或'go test./…`-从模块根目录运行时，构建或测试模块中的所有包([详细信息](https://github.com/golang/go/wiki/modules how-to-define-a-module))
+
+*`go mod tidy`-从`go.mod`删除不再需要的依赖，添加添加操作系统、体系结构或构建tags的所需的依赖项([详细信息](https://github.com/golang/go/wiki/modules how-to-prepare-for-a-release))
+
+*`replace`或`gohack`-使用fork、本地副本或依赖的确切版本([详细信息](https://github.com/golang/go/wiki/modules when-should-i-use-the-replace-directive))
+
+*` go mod vendor`-可选步骤，创建“vendor”目录([详细信息](https://github.com/golang/go/wiki/modules how-do-i-use-vendoring-with-modules-is-vendoring-going-away))
+
+在阅读了接下来的四节“新概念”之后，您将获取足够的信息在大部分项目中开始使用Modules。查看上面的[目录](https://github.com/golang/go/wiki/Modules#table-of-contents)也很有用（包括常见问题的解答），以便熟悉更详细的主题列表。
+
+## 新概念
 
 These sections provide a high-level introduction to the main new concepts. For more details and rationale, please see  this 40-minute introductory [video by Russ Cox describing the philosophy behind the design](https://www.youtube.com/watch?v=F8nrpe0XWRg&list=PLq2Nv-Sh8EbbIjQgDzapOFeVfv5bGOoPE&index=3&t=0s), the [official proposal document](https://golang.org/design/24301-versioned-go), or the more detailed initial [vgo blog series](https://research.swtch.com/vgo).
+这些部分提供了对主要新概念的高级介绍。欲了解更多细节和理由，请参阅这40分钟的介绍性视频[Russ Cox描述设计背后的理念](https://www.youtube.com/watch？v=f8nrpe0xwrg&list=plq2nv-sh8ebbijqgdzapofeffvvvv5bgoope&index=3&t=0s)，[官方提议文件](https://golang.org/design/24301-versioned-go)，或更详细的起源[vgo blog series](https://research.swtch.com/vgo)。
 
 ### Modules
 
-A *module* is a collection of related Go packages that are versioned together as a single unit. 
+*module*是作为一起进行版本化的相关go包的集合。
+Modules记录精确的依赖性求并创建可复制的构建。
 
-Modules record precise dependency requirements and create reproducible builds. 
+通常，版本控制库只包含存储库根目录中定义的一个模块。([一个存储库也支持多模块](https://github.com/golang/go/wiki/Modules#faqs--multi-module-repositories)，但通常情况下，这会导致在单仓库单模块的基础上进行更多的工作)。
 
-Most often, a version control repository contains exactly one module defined in the repository root. ([Multiple modules are supported in a single repository](https://github.com/golang/go/wiki/Modules#faqs--multi-module-repositories), but typically that would result in more work on an on-going basis than a single module per repository).
+总结存储库、模块和包之间的关系：
 
-Summarizing the relationship between repositories, modules, and packages:	
-* A repository contains one or more Go modules.	
-* Each module contains one or more Go packages.	
-* Each package consists of one or more Go source files in a single directory.	
+*存储库包含一个或多个go模块。
 
- Modules must be semantically versioned according to [semver](https://semver.org/), usually in the form `v(major).(minor).(patch)`, such as  `v0.1.0`, `v1.2.3`, or `v1.5.0-rc.1`. The leading `v` is required. If using Git, [tag](https://git-scm.com/book/en/v2/Git-Basics-Tagging) released commits with their versions. Public and private module repositories and proxies are becoming available (see FAQ [below](https://github.com/golang/go/wiki/Modules#are-there-always-on-module-repositories-and-enterprise-proxies)).
+*每个模块包含一个或多个GO包。
+
+*每个包由单个目录中的一个或多个go源文件组成。
+
+模块必须根据[semver](https://semver.org/)进行语义版本化，通常采用'v(major)(minor)(patch)`的形式，如'v0.1.0`、'v1.2.3`或'v1.5.0-rc.1`。前导`v`是必需的。如果使用git，则发布[tag](https://git-scm.com/book/en/v2/git-basics-taging)并提交其版本。公共和私有模块存储库和代理正变得可用(请参阅[下面的FAQ](https://github.com/golang/go/wiki/Modules#are-there-always-on-module-repositories-and-enterprise-proxies)。
 
 ### go.mod
 
-A module is defined by a tree of Go source files with a `go.mod` file in the tree's root directory. Module source code may be located outside of GOPATH. There are four directives: `module`, `require`, `replace`, `exclude`. 
+一个模块由go源文件树定义，其根目录中有一个`go.mod`文件。
+模块源代码可能位于GoPath之外。这里包含了四个指令：`module`、`require`、`replace`、`exclude`。
 
-Here is an example `go.mod` file defining the module `github.com/my/thing`:
+下面是定义`github.com/my/thing`模块的`go.mod`文件示例：
 
 ```
 module github.com/my/thing
@@ -183,10 +193,9 @@ require (
 )
 ```
 
-A module declares its identity in its `go.mod` via the `module` directive, which provides the _module path_. The import paths for all packages in a module share the module path as a common prefix. The module path and the relative path from the `go.mod` to a package's directory together determine a package's import path.
+模块通过`module`指令在`go.mod`中声明其标识，也提供了其_模块路径_。模块中所有包的导入路径公共享这个模块路径作为公共前缀。模块路径和从'go.mod'到包目录的相对路径合在一起决定了包的导入路径。
 
-For example, if you are creating a module for a repository `github.com/my/repo` that will contain two packages with import paths `github.com/my/repo/foo` and `github.com/my/repo/bar`, then the first line in your `go.mod` file typically would declare your module path as `module github.com/my/repo`, and the corresponding on-disk structure could be:
-
+例如，如果要为存储库`github.com/my/repo`创建一个模块，该存储库将包含两个导入路径为`github.com/my/repo/foo`和`github.com/my/repo/bar`的包，则`go.mod`文件中的第一行通常会将模块路径声明为`module github.com/my/repo`，相应的磁盘结构如下：
 ```
 repo/
 ├── go.mod
@@ -197,14 +206,17 @@ repo/
 ```
 
 In Go source code, packages are imported using the full path including the module path. For example, if a module declared its identity in its `go.mod` as `module example.com/my/module`, a consumer could do:
+
+In Go source code, packages are imported using the full path including the module path. For example, if a module declared its identity in its `go.mod` as `module example.com/my/module`, a consumer could do:
+在go源代码中，包是使用完整路径（包括模块路径）导入的。例如，如果一个模块在其`go.mod`中声明其标识为`module example.com/my/module`，则用户可以执行以下操作：
 ```
 import "example.com/my/module/mypkg"
 ```
-This imports package `mypkg` from the module `example.com/my/module`.
+这将从`example.com/my/module`模块导入`mypkg`包。
 
-`exclude` and `replace` directives only operate on the current (“main”) module. `exclude` and `replace` directives in modules other than the main module are ignored when building the main module. The `replace` and `exclude` statements therefore allow the main module complete control over its own build, without also being subject to complete control by dependencies.  (See FAQ [below](https://github.com/golang/go/wiki/Modules#when-should-i-use-the-replace-directive) for discussion of when to use a `replace` directive).
+`exclude`和`replace`指令仅在当前模块（主模块）上起作用。`在构建主模块时，主模块以外的模块中的`exclude`和`replace`指令将被忽略。因此，`replace`和`exclude`语句允许主模块完全控制自己的构建，而不受依赖项的完全控制。(参见[下面的FAQ](https://github.com/golang/go/wiki/modules when-should-i-use-the-replace-directive)了解何时使用`replace`指令)。
 
-### Version Selection
+### 版本选择
 
 If you add a new import to your source code that is not yet covered by a `require` in `go.mod`, most go commands like 'go build' and 'go test' will automatically look up the proper module and add the *highest* version of that new direct dependency to your module's `go.mod` as a `require` directive. For example, if your new import corresponds to dependency M whose latest tagged release version is `v1.2.3`, your module's `go.mod` will end up with `require M v1.2.3`, which indicates module M is a dependency with allowed version >= v1.2.3 (and < v2, given v2 is considered incompatible with v1).
 
@@ -218,7 +230,7 @@ To see a list of the selected module versions (including indirect dependencies),
 
 See also the ["How to Upgrade and Downgrade Dependencies"](https://github.com/golang/go/wiki/Modules#how-to-upgrade-and-downgrade-dependencies) section below and the ["How are versions marked as incompatible?"](https://github.com/golang/go/wiki/Modules#how-are-versions-marked-as-incompatible) FAQ below.
 
-### Semantic Import Versioning
+### 语义导入版本控制
 
 For many years, the official Go FAQ has included this advice on package versioning:
 
