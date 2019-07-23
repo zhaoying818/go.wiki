@@ -145,7 +145,7 @@ require rsc.io/quote v1.5.2
 
 *`go get-u`或'go get-u=patch` - 将所有直接和间接依赖更新为最新的次要版本或补丁升级（忽略预发布版本）([详细信息](https://github.com/golang/go/wiki/Modules#how-to-upgrade-and-downgrade-dependencies))
 
-*`go build./…`或'go test./…` - 从模块根目录运行时，构建或测试模块中的所有包([详细信息](https://github.com/golang/go/wiki/modules how-to-define-a-module))
+*`go build./…`或'go test./…` - 从模块根目录运行时，构建或测试模块中的所有包([详细信息](https://github.com/golang/go/wiki/modules#how-to-define-a-module))
 
 *`go mod tidy`-从`go.mod`删除不再需要的依赖，添加添加操作系统、体系结构或构建tags的所需的依赖项([详细信息](https://github.com/golang/go/wiki/modules#how-to-prepare-for-a-release))
 
@@ -210,7 +210,7 @@ import "example.com/my/module/mypkg"
 ```
 这将从`example.com/my/module`模块导入`mypkg`包。
 
-`exclude`和`replace`指令仅在当前模块（主模块）上起作用。`在构建主模块时，主模块以外的模块中的`exclude`和`replace`指令将被忽略。因此，`replace`和`exclude`语句允许主模块完全控制自己的构建，而不受依赖项的完全控制。(参见[下面的FAQ](https://github.com/golang/go/wiki/modules#when-should-i-use-the-replace-directive)了解何时使用`replace`指令)。
+`exclude`和`replace`指令仅在当前模块（主模块）上起作用。`在构建主模块时，主模块以外的模块中的`exclude`和`replace`指令将被忽略。因此，`replace`和`exclude`语句允许主模块完全控制自己的构建，而不受依赖项的完全控制。(参见[下面的FAQ](https://github.com/golang/go/wiki/Modules#when-should-i-use-the-replace-directive) 了解何时使用`replace`指令)。
 
 ### 版本选择
 
