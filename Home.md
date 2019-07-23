@@ -139,25 +139,25 @@ require rsc.io/quote v1.5.2
 
 简要介绍您可能使用的其他常见功能：
 
-*`go list-m all`-查看构建中所有直接和间接依赖的最终版本([详细信息](https://github.com/golang/go/wiki/Modules#version-selection))
+*`go list-m all` - 查看构建中所有直接和间接依赖的最终版本([详细信息](https://github.com/golang/go/wiki/Modules#version-selection))
 
-*`go list-u-m all`-查看所有的直接和间接依赖的可用次要版本和补丁升级([详细信息](https://github.com/golang/go/wiki/Modules#how-to-upgrade-and-downgrade-dependencies))
+*`go list-u-m all` - 查看所有的直接和间接依赖的可用次要版本和补丁升级([详细信息](https://github.com/golang/go/wiki/Modules#how-to-upgrade-and-downgrade-dependencies))
 
-*`go get-u`或'go get-u=patch`-将所有直接和间接依赖更新为最新的次要版本或补丁升级（忽略预发布版本）([详细信息](https://github.com/golang/go/wiki/Modules#how-to-upgrade-and-downgrade-dependencies))
+*`go get-u`或'go get-u=patch` - 将所有直接和间接依赖更新为最新的次要版本或补丁升级（忽略预发布版本）([详细信息](https://github.com/golang/go/wiki/Modules#how-to-upgrade-and-downgrade-dependencies))
 
-*`go build./…`或'go test./…`-从模块根目录运行时，构建或测试模块中的所有包([详细信息](https://github.com/golang/go/wiki/modules how-to-define-a-module))
+*`go build./…`或'go test./…` - 从模块根目录运行时，构建或测试模块中的所有包([详细信息](https://github.com/golang/go/wiki/modules how-to-define-a-module))
 
-*`go mod tidy`-从`go.mod`删除不再需要的依赖，添加添加操作系统、体系结构或构建tags的所需的依赖项([详细信息](https://github.com/golang/go/wiki/modules how-to-prepare-for-a-release))
+*`go mod tidy`-从`go.mod`删除不再需要的依赖，添加添加操作系统、体系结构或构建tags的所需的依赖项([详细信息](https://github.com/golang/go/wiki/modules#how-to-prepare-for-a-release))
 
-*`replace`或`gohack`-使用fork、本地副本或依赖的确切版本([详细信息](https://github.com/golang/go/wiki/modules when-should-i-use-the-replace-directive))
+*`replace`或`gohack` - 使用fork、本地副本或依赖的确切版本([详细信息](https://github.com/golang/go/wiki/modules#when-should-i-use-the-replace-directive))
 
-*` go mod vendor`-可选步骤，创建“vendor”目录([详细信息](https://github.com/golang/go/wiki/modules how-do-i-use-vendoring-with-modules-is-vendoring-going-away))
+*`go mod vendor` - 可选步骤，创建`vendor`目录([详细信息](https://github.com/golang/go/wiki/modules#how-do-i-use-vendoring-with-modules-is-vendoring-going-away))
 
 在阅读了接下来的四节“新概念”之后，您将获取足够的信息在大部分项目中开始使用Modules。查看上面的[目录](https://github.com/golang/go/wiki/Modules#table-of-contents)也很有用（包括常见问题的解答），以便熟悉更详细的主题列表。
 
 ## 新概念
 
-这些部分提供了对主要新概念的高级介绍。欲了解更多细节和理由，请参阅这40分钟的介绍性视频[Russ Cox描述设计背后的理念](https://www.youtube.com/watch？v=f8nrpe0xwrg&list=plq2nv-sh8ebbijqgdzapofeffvvvv5bgoope&index=3&t=0s)，[官方提议文件](https://golang.org/design/24301-versioned-go)，或更详细的起源[vgo blog series](https://research.swtch.com/vgo)。
+这些部分提供了对主要新概念的高级介绍。欲了解更多细节和理由，请参阅这40分钟的介绍性视频[Russ Cox描述设计背后的理念](https://www.youtube.com/watch?v=f8nrpe0xwrg&list=plq2nv-sh8ebbijqgdzapofeffvvvv5bgoope&index=3&t=0s)，[官方提议文件](https://golang.org/design/24301-versioned-go)，或更详细的起源[vgo blog series](https://research.swtch.com/vgo)。
 
 ### Modules
 
