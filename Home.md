@@ -214,17 +214,16 @@ import "example.com/my/module/mypkg"
 
 ### 版本选择
 
-If you add a new import to your source code that is not yet covered by a `require` in `go.mod`, most go commands like 'go build' and 'go test' will automatically look up the proper module and add the *highest* version of that new direct dependency to your module's `go.mod` as a `require` directive. For example, if your new import corresponds to dependency M whose latest tagged release version is `v1.2.3`, your module's `go.mod` will end up with `require M v1.2.3`, which indicates module M is a dependency with allowed version >= v1.2.3 (and < v2, given v2 is considered incompatible with v1).
+如果你在源代码中添加了一个新的导入，而这个导入还没有在`go.mod`中的`require`中覆盖，那么大多数go命令如`go build`和`go test`会自动查找正确的模块并添加 *最高* 版本的新直接依赖到你的模块的`go.mod`的`require`指令下面。 例如，如果新导入的最新标记发布版本为`v1.2.3`的依赖项M，则模块的`go.mod`将以`require M v1.2.3`结束，这表示模块M是允许版本 >= v1.2.3的依赖（同时< v2，v2被认为与v1不兼容）。
+ 
+*最小版本选择（minimal version selection）*算法用于选择构建中使用的所有模块的版本。对于构建中的每个模块，通过最小版本选择而选择的版本始终是主模块中的`require`指令或其依赖项之一明确列出的版本的语义化*最高*。
 
-The *minimal version selection* algorithm is used to select the versions of all modules used in a build. For each module in a build, the version selected by minimal version selection is always the semantically *highest* of the versions explicitly listed by a `require` directive in the main module or one of its dependencies. 
+例如，如果你的模块依赖于具有`require D v1.0.0`的模块A，并且你的模块也依赖于具有`require D v1.1.1`的模块B，那么最小版本选择将选择`v1.1.1`的D包含在构建中（鉴于它是列出的最高`require`版本）。 这种`v1.1.1`的选择保持一致，即使一段时间后D的`v1.2.0`变得可用。 这是模块系统如何提供100％可重复构建的示例。一切就绪后，模块作者或用户可能会选择升级到最新的D版本或选择D的显式版本。
 
-As an example, if your module depends on module A which has a `require D v1.0.0`, and your module also depends on module B which has a `require D v1.1.1`, then minimal version selection would choose `v1.1.1` of D to include in the build (given it is the highest listed `require` version). This selection of `v1.1.1` remains consistent even if some time later a `v1.2.0` of D becomes available. This is an example of how the modules system provides 100% reproducible builds. When ready, the module author or user might choose to upgrade to the latest available version of D or choose an explicit version for D. 
+有关最小版本选择算法的简要原理和概述，请参阅官方提供的["高保真构建（High Fidelity Builds）"部分]（https://github.com/golang/proposal/blob/master/design/24301-versioned-go.md#update-timing--high-fidelity-builds），或参见[更详细的`vgo`博客系列]（https://research.swtch.com/vgo）。
 
-For a brief rationale and overview of the minimal version selection algorithm, [see the "High Fidelity Builds" section](https://github.com/golang/proposal/blob/master/design/24301-versioned-go.md#update-timing--high-fidelity-builds) of the official proposal, or see the [more detailed `vgo` blog series](https://research.swtch.com/vgo).
-
-To see a list of the selected module versions (including indirect dependencies), use `go list -m all`.
-
-See also the ["How to Upgrade and Downgrade Dependencies"](https://github.com/golang/go/wiki/Modules#how-to-upgrade-and-downgrade-dependencies) section below and the ["How are versions marked as incompatible?"](https://github.com/golang/go/wiki/Modules#how-are-versions-marked-as-incompatible) FAQ below.
+要查看所选模块版本的列表（包括间接依赖），请使用`go list -m all`。
+参阅下面的 ["How to Upgrade and Downgrade Dependencies"](https://github.com/golang/go/wiki/Modules#how-to-upgrade-and-downgrade-dependencies)部分，以及FAQ ["How are versions marked as incompatible?"](https://github.com/golang/go/wiki/Modules#how-are-versions-marked-as-incompatible) 。
 
 ### 语义导入版本控制
 
