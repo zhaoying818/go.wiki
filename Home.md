@@ -220,9 +220,10 @@ import "example.com/my/module/mypkg"
 
 例如，如果你的模块依赖于具有`require D v1.0.0`的模块A，并且你的模块也依赖于具有`require D v1.1.1`的模块B，那么最小版本选择将选择`v1.1.1`的D包含在构建中（鉴于它是列出的最高`require`版本）。 这种`v1.1.1`的选择保持一致，即使一段时间后D的`v1.2.0`变得可用。 这是模块系统如何提供100％可重复构建的示例。一切就绪后，模块作者或用户可能会选择升级到最新的D版本或选择D的显式版本。
 
-有关最小版本选择算法的简要原理和概述，请参阅官方提供的["高保真构建（High Fidelity Builds）"部分]（https://github.com/golang/proposal/blob/master/design/24301-versioned-go.md#update-timing--high-fidelity-builds），或参见[更详细的`vgo`博客系列]（https://research.swtch.com/vgo）。
+有关最小版本选择算法的简要原理和概述，请参阅官方提供的[高保真构建（High Fidelity Builds）部分](https://github.com/golang/proposal/blob/master/design/24301-versioned-go.md#update-timing--high-fidelity-builds)，或参见[更详细的`vgo`博客系列](https://research.swtch.com/vgo)。
 
 要查看所选模块版本的列表（包括间接依赖），请使用`go list -m all`。
+
 参阅下面的 ["How to Upgrade and Downgrade Dependencies"](https://github.com/golang/go/wiki/Modules#how-to-upgrade-and-downgrade-dependencies)部分，以及FAQ ["How are versions marked as incompatible?"](https://github.com/golang/go/wiki/Modules#how-are-versions-marked-as-incompatible) 。
 
 ### 语义导入版本控制
