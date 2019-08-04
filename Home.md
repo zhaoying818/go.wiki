@@ -227,44 +227,45 @@ import "example.com/my/module/mypkg"
 参阅下面的 ["How to Upgrade and Downgrade Dependencies"](https://github.com/golang/go/wiki/Modules#how-to-upgrade-and-downgrade-dependencies)部分，以及FAQ ["How are versions marked as incompatible?"](https://github.com/golang/go/wiki/Modules#how-are-versions-marked-as-incompatible) 。
 
 ### 语义导入版本控制
+多年来，Go官方的FAQ 包含了关于包版本化的建议：
 
-For many years, the official Go FAQ has included this advice on package versioning:
+> "供公众使用的软件包应该尝试在它们发展时保持向前兼容性。Go 1兼容性指南在这里是一个很好的参考：不要删除导出的名称，鼓励标记的复合文字等。如果需要不同的功能，添加新名称而不是更改旧名称。如果需要完整决裂，请创建一个带有新导入路径的新包。"
 
-> "Packages intended for public use should try to maintain backwards compatibility as they evolve. The Go 1 compatibility guidelines are a good reference here: don't remove exported names, encourage tagged composite literals, and so on. If different functionality is required, add a new name instead of changing an old one. If a complete break is required, create a new package with a new import path."
 
-The last sentence is especially important — if you break compatibility, you should change the import path of your package. With Go 1.11 modules, that advice is formalized into the _import compatibility rule_:
+最后一句特别重要 —— 如果破坏了兼容性，则应更改包的导入路径。Go 1.11模块中，该建议被定义_import兼容性规则_：
 
-> "If an old package and a new package have the same import path,
-> the new package must be backwards compatible with the old package."
+> "如果旧包和新包具有相同的导入路径，
+> 新包必须向前兼容旧包。"
 
-Recall [semver](https://semver.org/) requires a major version change when a v1 or higher package makes a backwards incompatible change. The result of following both the import compatibility rule and semver is called _Semantic Import Versioning_, where the major version is included in the import path — this ensures the import path changes any time the major version increments due to a break in compatibility.
+回想[semver](https://semver.org/) 在v1或更高版本的软件包进行向前不兼容的更改时更改主要版本。遵循导入兼容性规则和semver的结果称为_Semantic Import Versioning_，其中主要版本包含在导入路径中 —— 这可确保导入路径在主要版本因兼容性中断而增加时发生变化。
 
-As a result of Semantic Import Versioning, code opting in to Go modules **must comply with these rules**: 
-* Follow [semver](https://semver.org/). (An example VCS tag is `v1.2.3`).
-* If the module is version v2 or higher, the major version of the module _must_ be included as a `/vN` at the end of the module paths used in `go.mod` files (e.g., `module github.com/my/mod/v2`, `require github.com/my/mod/v2 v2.0.0`) and in the package import path (e.g., `import "github.com/my/mod/v2/mypkg"`).
-* If the module is version v0 or v1, do _not_ include the major version in either the module path or the import path.
 
-In general, packages with different import paths are different packages. For example, `math/rand` is a different package than `crypto/rand`. This is also true if different import paths are due to different major versions appearing in the import path. Thus `example.com/my/mod/mypkg` is a different package than `example.com/my/mod/v2/mypkg`, and both may be imported in a single build, which among other benefits helps with diamond dependency problems and also allows a v1 module to be implemented in terms of its v2 replacement or vice versa.
+作为语义导入版本控制的结果，选择Go模块**的代码必须符合这些规则**：
+* 遵循[semver](https://semver.org/)。 (例如 VCS 的tag是`v1.2.3`)。
+* 如果模块版本为v2或更高版本，则模块的主要版本_必须_将`/vN`包含在`go.mod`文件中使用的模块路径的末尾(例如，`module github.com/my/mod/v2`，`require github.com/my/mod/v2 v2.0.0`)和包导入路径(例如，`import "github.com/my/mod/v2/mypkg"`)。
+* 如果模块是版本v0或v1，请_不要_在模块路径或导入路径中包含主要版本。
 
-See the ["Module compatibility and semantic versioning"](https://golang.org/cmd/go/#hdr-Module_compatibility_and_semantic_versioning) section of the `go` command documentation for more details on Semantic Import Versioning, and see https://semver.org for more about semantic versioning.
+通常，具有不同导入路径的包是不同的包。例如，`math/rand`与`crypto/rand`是不同的包。如果导入路径中出现不同的主要版本导致不同的导入路径，则也是如此。因此`example.com/my/mod/mypkg`与`example.com/my/mod/v2/mypkg`是不同的包，并且两者都可以在一个构建中导入，这有助于解决金字塔依赖问题，并且还允许v1模块在其v2替换方面实现，反之亦然。
 
-This section so far has been focused on code that has opted in to modules and imports other modules. However, putting major versions in import paths for v2+ modules could create incompatibilities with older versions of Go, or with code that has not yet opted in to modules. To help with this, there are three important transitional special cases or exceptions to the behavior and rules described above. These transitional exceptions will become less important over time as more packages opt in to modules. 
+有关语义导入版本控制的更多详细信息，请参阅`go`命令文档的["Module compatibility and semantic versioning"](https://golang.org/cmd/go/#hdr-Module_compatibility_and_semantic_versioning)部分，并参阅https://semver.org 了解有关语义版本控制的更多信息。
 
-**Three Transitional Exceptions**
+到目前为止，本节主要关注选择模块和从其他模块导入代码。但是，将主要版本放在v2+模块的导入路径中可能与旧版本的Go或未使用模块的代码不兼容。为了解决这个问题，上述行为和规则有三个重要的过渡特例或例外。随着越来越多的软件包选择使用模块，这些过渡异常将变得越来越不重要。
+
+**三个过渡性例外**
 
 1. **gopkg.in**
 
-    Existing code that uses import paths starting with `gopkg.in` (such as `gopkg.in/yaml.v1` and `gopkg.in/yaml.v2`) can continue to use those forms for their module paths and import paths even after opting in to modules.
+    甚至在选择使用模块后，使用以`gopkg.in`开头的导入路径的现有代码(例如`gopkg.in/yaml.v1`和`gopkg.in/yaml.v2`)可以继续将这些形式用于其模块路径和导入路径。
 
-2. **'+incompatible' when importing non-module v2+ packages**
+2. **当导入非模块v2+包时'+incompatible'**
 
-    A module can import a v2+ package that has not opted in to modules itself. A non-module v2+ package that has a valid v2+ [semver](https://semver.org) tag will be recorded with an `+incompatible` suffix in the importing module's `go.mod` file. The `+incompatible` suffix indicates that even though the v2+ package has a valid v2+ [semver](https://semver.org) tag such as `v2.0.0`, the v2+ package has not actively opted in to modules and hence that v2+ package is assumed to have _not_ been created with an understanding of the implications of Semantic Import Versioning and how to use major versions in import paths. Therefore, when operating in [module mode](https://github.com/golang/go/wiki/Modules#when-do-i-get-old-behavior-vs-new-module-based-behavior), the `go` tool will treat a non-module v2+ package as an (incompatible) extension of the v1 version series of the package and assume the package has no awareness of Semantic Import Versioning, and the `+incompatible` suffix is an indication that the `go` tool is doing so. 
+    模块可以导入未使用模块的v2+包。具有有效v2+ [semver](https://semver.org)tag的非模块v2+包将在导入模块的`go.mod`文件中以`+incompatible`后缀记录。`+incompatible`后缀表示即使v2+包有一个有效的v2+ [semver](https://semver.org)tag，如`v2.0.0`，v2+包也没有主动使用模块，因此假设还_没有_创建v2+包，并且了解语义导入版本控制的含义以及如何在导入路径中使用主要版本。因此，在[模块模式](https://github.com/golang/go/wiki/Modules#when-do-i-get-old-behavior-vs-new-module-based-behavior)中操作时， `go`工具会将非模块v2+包视为包的v1版本系列的（不兼容）扩展，并假设包不清楚语义导入版本控制，并且`+incompatible`后缀表示`go`工具也是这样做的。
 
-3. **"Minimal module compatibility" when module mode is not enabled**
+3. **未开启模块模式的"最小模块兼容性"**
     
-    To help with backwards compatibility, Go versions 1.9.7+, 1.10.3+ and 1.11 have been updated to make it easier for code built with those releases to be able to properly consume v2+ modules _without_ requiring modification of pre-existing code. This behavior is called "minimal module compatibility", and it only takes effect when full [module mode](https://github.com/golang/go/wiki/Modules#when-do-i-get-old-behavior-vs-new-module-based-behavior) is disabled for the `go` tool, such as if such as you have set `GO111MODULE=off` in Go 1.11, or are using Go versions 1.9.7+ or 1.10.3+. When relying on this "minimal module compatibility" mechanism in Go 1.9.7+, 1.10.3+ and 1.11, a package that has _not_ opted in to modules would _not_ include the major version in the import path for any imported v2+ modules. In contrast, a package that _has_ opted in to modules _must_ include the major version in the import path to import any v2+ modules (in order to properly import the v2+ module when the `go` tool is operating in full module mode with full awareness of Semantic Import Versioning).
+    为了帮助实现向前兼容，Go版本1.9.7+，1.10.3+和1.11已经更新，以便使使用这些版本构建的代码更容易正确使用v2+模块_而不_需要修改现有代码。此行为称为"最小模块兼容性"，它仅在完全[模块模式](https://github.com/golang/go/wiki/Modules#when-do-i-get-old-behavior-vs-new-module-based-behavior) 被禁用时生效,例如你在Go 1.11中设置了`GO111MODULE=off`，或者使用Go版本1.9.7+或1.10.3+。当依赖于Go 1.9.7+，1.10.3+和1.11中的这种"最小模块兼容性"机制时，_还未_选择使用模块的软件包将_不会_包含任何导入的v2+模块的导入路径中的主要版本。相比之下，_已经_使用模块的包_必须_包含导入路径中的主要版本以导入任何v2+模块(为了在`go`工具以完全模块模式运行时正确导入v2+模块，并充分了解语义导入版本控制)。
 
-For the exact mechanics required to release a v2+ module, please see the ["Releasing Modules (v2 or Higher)"](https://github.com/golang/go/wiki/Modules#releasing-modules-v2-or-higher) section below.
+有关发布v2+模块所需的确切机制，请参阅下述的["Releasing Modules (v2 or Higher)"](https://github.com/golang/go/wiki/Modules#releasing-modules-v2-or-higher) 部分。
 
 ## How to Use Modules
 
