@@ -267,71 +267,68 @@ import "example.com/my/module/mypkg"
 
 有关发布v2+模块所需的确切机制，请参阅下述的["Releasing Modules (v2 or Higher)"](https://github.com/golang/go/wiki/Modules#releasing-modules-v2-or-higher) 部分。
 
-## How to Use Modules
+## 如何使用模块
+### 如何安装和激活模块支持
 
-### How to Install and Activate Module Support
+使用模块，有两个安装选项：
+* [安装最新的Go 1.11版本](https://golang.org/dl/)。
+* [从源码安装Go工具链 ](https://golang.org/doc/install/source) `master`分支。
 
-To use modules, two install options are:
-* [Install the latest Go 1.11 release](https://golang.org/dl/).
-* [Install the Go toolchain from source](https://golang.org/doc/install/source) on the `master` branch.
+安装后，可以通过以下两种方式之一激活模块支持：
+* 在`$GOPATH/src`树外部的目录中调用`go`命令，当前目录或其任何父目录中有有效的`go.mod`文件，并且未设置环境变量`GO111MODULE`（或显式设置为`auto`）。
+* 调用`go`命令时使用`GO111MODULE=on`环境变量集。 
 
-Once installed, you can then activate module support in one of two ways:
-* Invoke the `go` command in a directory outside of the `$GOPATH/src` tree, with a valid `go.mod` file in the current directory or any parent of it and the environment variable `GO111MODULE` unset (or explicitly set to `auto`).
-* Invoke the `go` command with `GO111MODULE=on` environment variable set.
+### 如何定义模块
+为现有项目创建`go.mod`：
 
-### How to Define a Module
-
-To create a `go.mod` for an existing project:
-
-1. Navigate to the root of the module's source tree outside of GOPATH:
+1. 定位到GOPATH外部模块源树的根目录：
 
    ```
    $ cd <project path outside $GOPATH/src>         # e.g., cd ~/projects/hello
    ```
-   Note that outside of GOPATH, you do not need to set `GO111MODULE` to activate module mode.
-
-   Alternatively, if you want to work in your GOPATH:
+   请注意，在GOPATH之外，不需要设置`GO111MODULE`来激活模块模式。
+   或者，想在自己的GOPATH中起作用：
 
    ```
-   $ export GO111MODULE=on                         # manually active module mode
+   $ export GO111MODULE=on                         # 手动激活模块模式
    $ cd $GOPATH/src/<project path>                 # e.g., cd $GOPATH/src/you/hello
    ```
 
-2. Create the initial module definition and write it to the `go.mod` file:
+2. 创建初始模块定义并将其写入`go.mod`文件：
 
    ```
    $ go mod init                  
    ```
-   This step converts from any existing [`dep`](https://github.com/golang/dep) `Gopkg.lock` file or from any of the other [nine total supported dependency formats](https://tip.golang.org/pkg/cmd/go/internal/modconv/?m=all#pkg-variables), adding require statements to match the existing configuration.
+   这个步骤从任何现有的[`dep`](https://github.com/golang/dep) `Gopkg.lock`文件或者其他[共支持九种依赖关系格式 ](https://tip.golang.org/pkg/cmd/go/internal/modconv/?m=all#pkg-variables), 添加依赖语句以匹配现有配置。 
 
-   `go mod init` will often be able to use auxiliary data (such as VCS meta-data) to automatically determine the appropriate module path, but if `go mod init` states it can not automatically determine the module path, or if you need to otherwise override that path, you can supply the [module path](https://github.com/golang/go/wiki/Modules#gomod) as an optional argument to `go mod init`, for example:
+   `go mod init`通常可以使用辅助数据（如VCS元数据）自动确定适当的模块路径，但如果`go mod init`声明它不能自动确定模块路径，或者如果需要覆盖该路径，则可以提供[模块路径](https://github.com/golang/go/wiki/Modules#gomod)作为 `go mod init`的可选参数，例如： 
 
    ```
    $ go mod init github.com/my/repo
    ```
 
-   Note that if your dependencies include v2+ modules, or if you are initializing a v2+ module, then after running `go mod init` you might also need to edit your `go.mod` and `.go` code to add `/vN` to import paths and module paths as described in the ["Semantic Import Versioning"](https://github.com/golang/go/wiki/Modules#semantic-import-versioning) section above. This applies even if `go mod init` automatically converted your dependency information from `dep` or other dependency managers. (Because of this, after running `go mod init`, you typically should not run `go mod tidy` until you have successfully run `go build ./...` or similar, which is the sequence shown in this section).
+   请注意，如果依赖项包括v2+模块，或者如果你正在初始化v2+模块，那么在运行`go mod init`之后，可能还需要编辑`go.mod`和`.go`代码以添加`/vN`以导入路径和模块路径，如["语义导入版本控制"](https://github.com/golang/go/wiki/Modules#semantic-import-versioning)部分所述。即使`go mod init`自动从`dep`或其他依赖关系管理转换了依赖关系信息，这同样适用。（因此，在运行`go mod init`之后，通常不应该运行`go mod tidy`，直到运行`go build ./...`或类似的程序成功，这也是本节中显示的顺序）。 
 
-3. Build the module. When executed from the root directory of a module, the `./...` pattern matches all the packages within the current module.  `go build` will automatically add missing or unconverted dependencies as needed to satisfy imports for this particular build invocation:
+3. 构建模块。当执行来自一个模块的根目录时，`./...`模式匹配所有在当前模块内的包。`go build`将根据需要自动添加缺少的或未转换的依赖项，以满足特定构建调用的导入：
 
    ```
    $ go build ./...
    ```
-4. Test the module as configured to ensure that it works with the selected versions:
+4. 按配置测试模块，以确保其与所选版本匹配：
 
    ```
    $ go test ./...
    ```
 
-5. (Optional) Run the tests for your module plus the tests for all direct and indirect dependencies to check for incompatibilities:
+5. （可选）运行模块测试以及所有直接和间接依赖项的测试，以检查不兼容性：
 
    ```
    $ go test all
    ```
 
-Prior to tagging a release, see the ["How to Prepare for a Release"](https://github.com/golang/go/wiki/Modules#how-to-prepare-for-a-release) section below.
+在标记发布之前，请参见下面章节["How to Prepare for a Release"](https://github.com/golang/go/wiki/Modules#how-to-prepare-for-a-release).
 
-For more information on all of these topics, the primary entry point to the official modules documentation is [available on golang.org](https://golang.org/cmd/go/#hdr-Modules__module_versions__and_more).
+有关所有这些主题的更多信息，官方模块文档的主要入口点是[golang.org提供](https://golang.org/cmd/go/#hdr-Modules__module_versions__and_more).
 
 ## How to Upgrade and Downgrade Dependencies
 
