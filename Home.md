@@ -365,44 +365,43 @@ import "example.com/my/module/mypkg"
    ```
 
 
-## How to Prepare for a Release
+## 如何准备发布 
 
-### Releasing Modules (All Versions)
+### 发布模块（所有版本） 
 
-Best practices for creating a release of a module are expected to emerge as part of the initial modules experiment. Many of these might end up being automated by a [future 'go release' tool](https://github.com/golang/go/issues/26420).
+创建模块发布的最佳实践预计将作为初始模块实验的一部分出现。其中许多最终可能会是自动化[未来的'go release'工具](https://github.com/golang/go/issues/26420)。 
 
-Some current suggested best practices to consider prior to tagging a release:
+在标记发布之前要考虑的一些当前建议的最佳实践：
 
-* Run `go mod tidy` to possibly prune any extraneous requirements (as described [here](https://tip.golang.org/cmd/go/#hdr-Maintaining_module_requirements)) and also ensure your current go.mod reflects all possible build tags/OS/architecture combinations (as described [here](https://github.com/golang/go/issues/25971#issuecomment-399091682)). 
-  * In contrast, other commands like `go build` and `go test` will not remove dependencies from `go.mod` that are no longer required and only update `go.mod` based on the current build invocation's tags/OS/architecture.
+* 运行`go mod tidy`删除任何多余的依赖 (如[这里](https://tip.golang.org/cmd/go/#hdr-Maintaining_module_requirements)所示)，同时确保当前的go.mod反映了所有可能的构建tag/OS/架构组合(如[这里](https://github.com/golang/go/issues/25971#issuecomment-399091682)所示)。
+  * 相比之下，`go build`和`go test`等其他命令不会从`go.mod`中删除不再需要的依赖项，只会根据当前构建调用的tags/OS/架构更新`go.mod`。
+* 运行go test all`测试模块（包括运行直接和间接依赖的测试），以验证当前选定的包版本是否兼容。
+  * 可能的版本组合的数量在模块数量上是指数级的，因此一般来说，您不能期望依赖已经针对它们的依赖的所有可能组合进行了测试。
+  * 作为模块工作的一部分，`go test all`[重新定义为更有用](https://research.swtch.com/vgo-cmd)对于当前模块包含的所有包，以及它们通过一个或多个依赖的导入的所有包，同时排除在当前模块不相关的包。 
 
-* Run `go test all` to test your module (including running the tests for your direct and indirect dependencies) as a way of validating that the currently selected packages versions are compatible. 
-  * The number of possible version combinations is exponential in the number of modules, so in general you cannot expect your dependencies to have tested against all possible combinations of their dependencies.
-  * As part of the modules work, `go test all` has been [re-defined to be more useful](https://research.swtch.com/vgo-cmd) to include all the packages in the current module, plus all the packages they depend on through a sequence of one or more imports, while excluding packages that don't matter in the current module.
+* 确保`go.sum`随着`go.mod`一起提交. 参见[下述FAQ](https://github.com/golang/go/wiki/Modules#should-i-commit-my-gosum-file-as-well-as-my-gomod-file)获取更过信息。
 
-* Ensure your `go.sum` file is committed along with your `go.mod` file. See [FAQ below](https://github.com/golang/go/wiki/Modules#should-i-commit-my-gosum-file-as-well-as-my-gomod-file) for more details and rationale. 
+### 模块发布 (v2或更版本)
 
-### Releasing Modules (v2 or Higher)
+如果要发布v2或更高版本的模块，请首先查看上面的["语义导入版本控制"]((https://github.com/golang/go/wiki/Modules#semantic-import-versioning) )部分中的讨论，其中包括为什么主要版本包含在v2+模块的模块路径和导入路径中。同时，Go版本1.9.7+和1.10.3+已经更新以简化转换。 
 
-If you are releasing a v2 or higher module, please first review the discussion in the ["Semantic Import Versioning" ](https://github.com/golang/go/wiki/Modules#semantic-import-versioning) section above, which includes why major versions are included in the module path and import path for v2+ modules, as well as how Go versions 1.9.7+ and 1.10.3+ have been updated to simplify that transition.
+请注意，如果在采用模块之前，第一次为已经存在的仓库或一组已标记为`v2.0.0`或更高版本的包采用模块，则[建议的最佳实践](https://github.com/golang/go/issues/25967#issuecomment-422828770)将升级第一次采用模块时的主要版本。例如，如果您是`foo`的作者，而`foo`仓库的最新标记是`v2.2.2`，而`foo`尚未采用模块，则最佳做法是将v3.0.0`用于第一个采用模块的`foo`版本的`foo`（因此，第一个包含`go.mod`文件的`foo`版本）。在这种情况下，升级主版本可以为`foo`的使用者提供更清晰的信息，如果需要，允许在`foo`的v2系列上附加非模块补丁或次要版本，并为`foo`的基于模块的使用者提供一个强大的信号，如果`import "foo"`和相应的`require foo v2.2.2+incompatible`，与`import "foo/v3"`和相应的`require foo/v3 v3.0.0`。（请注意，有关首次采用模块时升级主要版本的建议不适用于最新版本为v0.x.x或v1.x.x的包）。 
 
-Note that if you are adopting modules for the first time for a pre-existing repository or set of packages that have already been tagged `v2.0.0` or higher before adopting modules, then the [recommended best practice](https://github.com/golang/go/issues/25967#issuecomment-422828770) is to increment the major version when first adopting modules. For example, if you are the author of `foo`, and the latest tag for the `foo` repository is `v2.2.2`, and `foo` has not yet adopted modules, then the best practice would be to use `v3.0.0` for the first release of `foo` to adopt modules (and hence the first release of `foo` to contain a `go.mod` file). Incrementing the major version in this case provides greater clarity to consumers of `foo`, allows for additional non-module patches or minor releases on the v2 series of `foo` if needed, and provides a strong signal for a module-based consumer of `foo` that different major versions result if you do `import "foo"` and a corresponding `require foo v2.2.2+incompatible`, vs. `import "foo/v3"` and a corresponding `require foo/v3 v3.0.0`. (Note that this advice regarding incrementing the major version when first adopting modules does _not_ apply to pre-existing repos or packages whose latest versions are v0.x.x or v1.x.x).
+发布v2或更高版本模块有两种可选机制。请注意，使用这两种技术，当模块作者推送新标签时，新的模块版本对消费者是可用的。使用创建`v3.0.0`版本的示例，有两个选项： 
 
-There are two alternative mechanisms to release a v2 or higher module. Note that with both techniques, the new module release becomes available to consumers when the module author pushes the new tags. Using the example of creating a `v3.0.0` release, the two options are:
+1. **主要分支**: 更新`go.mod`文件，在在`module`指令模块路径的末尾包含`/v3`(例如`module github.com/my/module/v3`)。同时使用`/v3`更新导入更新模块中的import语句(例如`import "github.com/my/module/v3/mypkg"`)。给发布打标签为 `v3.0.0`。
+   * Go版本1.9.7+、1.10.3+和1.11能够正确使用此方法创建的v2+模块，而无需更新尚未选择使用模块的使用者代码（如["语义导入版本控制"](https://github.com/golang/go/wiki/Modules#semantic-import-versioning)中所述）。 
+   * 社区工具[github.com/marwan-at-work/mod](https://github.com/marwan-at-work/mod)帮助自动执行此过程。参见[repository](https://github.com/marwan-at-work/mod) 或者[community tooling FAQ](https://github.com/golang/go/wiki/Modules#what-community-tooling-exists-for-working-with-modules)。
+   * 为了避免与此方法混淆，请考虑将模块的`v3.*.*`提交放在单独的v3分支上。
+   * **注意:** 创建新分支_不是_必须的。如果您以前在master上发布过，并且希望在master上标记`v3.0.0`，那么这是一个可行的选项。（但是，请注意，在`master`中引入不兼容的API更改可能会导致使用`go get -u`而不清楚[semver](https://semver.org)的非模块用户出现问题，因为`go` 具在go 1.11之前或[模块模式](https://github.com/golang/go/wiki/Modules#when-do-i-get-old-behavior-vs-new-module-based-behavior)在go 1.11+中未启用。
+   * 现有的依赖关系管理解决方案（如`dep`）目前在使用以这种方式创建的v2+模块时可能会遇到问题。请参见[dep#1962](https://github.com/golang/dep/issues/1962)。 
 
-1. **Major branch**: Update the `go.mod` file to include a `/v3` at the end of the module path in the `module` directive (e.g., `module github.com/my/module/v3`). Update import statements within the module to also use `/v3` (e.g., `import "github.com/my/module/v3/mypkg"`). Tag the release with `v3.0.0`. 
-   * Go versions 1.9.7+, 1.10.3+, and 1.11 are able to properly consume and build a v2+ module created using this approach without requiring updates to consumer code that has not yet opted in to modules (as described in the the ["Semantic Import Versioning"](https://github.com/golang/go/wiki/Modules#semantic-import-versioning) section above). 
-   * A community tool [github.com/marwan-at-work/mod](https://github.com/marwan-at-work/mod) helps automate this procedure. See the [repository](https://github.com/marwan-at-work/mod) or the [community tooling FAQ](https://github.com/golang/go/wiki/Modules#what-community-tooling-exists-for-working-with-modules) below for an overview.
-   * To avoid confusion with this approach, consider putting the `v3.*.*` commits for the module on a separate v3 branch.
-   * **Note:** creating a new branch is _not_ required. If instead you have been previously releasing on master and would prefer to tag `v3.0.0` on master, that is a viable option. (However, be aware that introducing an incompatible API change in `master` can cause issues for non-modules users who issue a `go get -u` given the `go` tool is not aware of [semver](https://semver.org) prior to Go 1.11 or when [module mode](https://github.com/golang/go/wiki/Modules#when-do-i-get-old-behavior-vs-new-module-based-behavior) is not enabled in Go 1.11+).
-   * Pre-existing dependency management solutions such as `dep` currently can have problems consuming a v2+ module created in this way. See for example [dep#1962](https://github.com/golang/dep/issues/1962).
+2. **主要子目录**: 创建一个新的`v3`子目录 (例如`my/module/v3`)，并且放一个`go.mod`文件。 模块路径必须以`/v3`结尾. 拷贝或移动代码到`v3`子目录。用`/v3`更新模块中import语句 (例如`import "github.com/my/module/v3/mypkg"`)。给发布打标签为 `v3.0.0`。
+   * 这提供了更大的向前兼容性。特别是，早于1.9.7和1.10.3的Go版本也能够正确地使用和构建使用这种方法创建的v2+模块。
+   * 这里更复杂的方法可以利用类型别名（在Go1.9中引入）并在位于不同子目录的主要版本之间传递。这可以提供额外的兼容性，并允许根据另一个主要版本实现一个主要版本，但对于模块作者来说需要做更多的工作。一个正在进行的自动化工具是`goforward`。请参阅[此处]（https://golang.org/cl/137076）了解更多详细信息和基本原理，以及`goforward`的初始版本。 
+   * 以前存在的依赖关系管理解决方案（如`dep`）应该能够使用以这种方式创建的v2+模块。
 
-2. **Major subdirectory**: Create a new `v3` subdirectory (e.g., `my/module/v3`) and place a new `go.mod` file in that subdirectory. The module path must end with `/v3`. Copy or move the code into the `v3` subdirectory. Update import statements within the module to also use `/v3` (e.g., `import "github.com/my/module/v3/mypkg"`). Tag the release with `v3.0.0`.
-   * This provides greater backwards compatibility. In particular, Go versions older than 1.9.7 and 1.10.3 are also able to properly consume and build a v2+ module created using this approach.
-   * A more sophisticated approach here could exploit type aliases (introduced in Go 1.9) and forwarding shims between major versions residing in different subdirectories.  This can provide additional compatibility and allow one major version to be implemented in terms of another major version, but would entail more work for a module author. An in-progress tool to automate this is `goforward`. Please see [here](https://golang.org/cl/137076) for more details and rationale, along with a functioning initial version of `goforward`.
-   * Pre-existing dependency management solutions such as `dep` should be able to consume a v2+ module created in this way. 
-
-See https://research.swtch.com/vgo-module for a more in-depth discussion of these alternatives.
+有关这些备选方案的更深入讨论，请参阅https://research.swtch.com/vgo-module。
 
 ### Publishing a release
 
