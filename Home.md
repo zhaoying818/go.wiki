@@ -330,39 +330,40 @@ import "example.com/my/module/mypkg"
 
 有关所有这些主题的更多信息，官方模块文档的主要入口点是[golang.org提供](https://golang.org/cmd/go/#hdr-Modules__module_versions__and_more).
 
-## How to Upgrade and Downgrade Dependencies
+## 如何升级和降级依赖项
 
-Day-to-day upgrading and downgrading of dependencies should be done using 'go get', which will automatically update the `go.mod` file. Alternatively, you can edit `go.mod` directly.
+应该使用`go get`来完成日常升级和降级依赖项，这将自动更新`go.mod`文件。 或者，你也可以直接编辑`go.mod`。
 
-In addition, go commands like 'go build', 'go test', or even 'go list' will automatically add new dependencies as needed to satisfy imports (updating `go.mod` and downloading the new dependencies).
+此外，诸如'go build','go test'或甚至'go list'之类的命令将根据需要自动添加新的依赖项以满足导入(更新`go.mod`并下载新的依赖项)。
 
-To view available minor and patch upgrades for all direct and indirect dependencies, run `go list -u -m all`.
+要查看所有直接和间接依赖项的可用次要和补丁升级，请运行`go list -u -m all`。
 
-To upgrade to the latest version for all direct and indirect dependencies of the current module:
- * run `go get -u` to use the latest *minor or patch* releases
- * run `go get -u=patch` to use the latest *patch* releases
+更新当前模块的所有直接和间接依赖到最新版本:
+ * 运行`go get -u`去使用最新的*次要或补丁*版本
+ * 运行`go get -u=patch`去使用最新*补丁*版本
 
-`go get foo` updates to the latest version of `foo`. `go get foo` is equivalent to `go get foo@latest` — in other words, `@latest` is the default if no `@` version is specified.
+`go get foo`更新到最新版本的`foo`。 `go get foo`相当于`go get foo @latest` —— 换句话说，如果没有指定`@`版本，`@latest`是默认值。
 
-In this section, "latest" is the latest version with a [semver](https://semver.org/) tag, or the latest known commit if there are no semver tags. Prerelease tags are not selected as "latest" unless there are no other semver tags on the repository ([details](https://golang.org/cmd/go/#hdr-Module_aware_go_get)).
+在本节中，"latest"是带有[semver]（https://semver.org/）标记的最新版本，如果没有semver标记，则是最新的已知commit提交。 除非存储库中没有其他semver标记，否则预发布标记不会被选为"最新"([详细信息](https://golang.org/cmd/go/#hdr-Module_aware_go_get))。
 
-A common mistake is thinking `go get -u foo` solely gets the latest version of `foo`. In actuality, the `-u` in `go get -u foo` or `go get -u foo@latest` means to _also_ get the latest versions for _all_ of the direct and indirect dependencies of `foo`. A common starting point when upgrading `foo` is instead to do `go get foo` or `go get foo@latest` without a `-u` (and after things are working, consider `go get -u=patch foo`, `go get -u=patch`, `go get -u foo`, or `go get -u`).
+一个常见的错误是认为`go get -u foo`只能获得`foo`的最新版本。 实际上，`go get -u foo`或`go get -u foo@latest`中的`-u`意味着_也可以_获取`foo`的直接和间接依赖_所有_的最新版本。 升级`foo`的一个常见起点是运行`go get foo`或`go get foo@latest`而不用`-u`（一切正常后，再考虑`go get -u=patch foo`，`go get -u=patch`，`go get -u foo`或`go get -u`）。
 
-To upgrade or downgrade to a more specific version, 'go get' allows version selection to be overridden by adding an @version suffix or ["module query"](https://golang.org/cmd/go/#hdr-Module_queries) to the package argument, such as `go get foo@v1.6.2`, `go get foo@e3702bed2`, or `go get foo@'<v1.6.2'`. 
+要升级或降级到更具体的版本，'go get'允许通过添加@version后缀或["模块查询"](https://golang.org/cmd/go/#hdr-Module_queries) 来覆盖版本选择的包参数，例如`go get foo @v1.6.2`，`go get foo@e3702bed2`，或`go get foo @'<v1.6.2'`。
 
-Using a branch name such as `go get foo@master` is one way to obtain the latest commit regardless of whether or not it has a semver tag.
+使用诸如`go get foo@master`之类的分支名称是获取最新提交的一种方式，无论它是否具有semver标记。
 
-In general, module queries that do not resolve to a semver tag will be recorded as [pseudo-versions](https://tip.golang.org/cmd/go/#hdr-Pseudo_versions) in the `go.mod` file.
+通常，不解析为semver标记的模块查询将在`go.mod`文件中记录为[伪版本](https://tip.golang.org/cmd/go/#hdr-Pseudo_versions)。
 
-See the ["Module-aware go get"](https://golang.org/cmd/go/#hdr-Module_aware_go_get) and ["Module queries"](https://golang.org/cmd/go/#hdr-Module_queries) sections of the `go` command documentation for more information on the topics here.
+请参阅["模块感知go get"](https://golang.org/cmd/go/#hdr-Module_aware_go_get)和["模块查询"](https://golang.org/cmd/go/#hdr-Module_queries)中`go`命令文档的部分，以获取有关这些主题的更多信息。
 
-Modules are capable of consuming packages that have not yet opted into modules, including recording any available semver tags in `go.mod` and using those semver tags to upgrade or downgrade. Modules can also consume packages that do not yet have any proper semver tags (in which case they will be recorded using pseudo-versions in `go.mod`).
+模块能够使用尚未引入模块的软件包，包括在`go.mod`中记录任何可用的semver标签，并使用这些semver标签进行升级或降级。 模块也可以使用没有任何正确的semver标签的软件包（在这种情况下，它们将使用`go.mod`中的伪版本进行记录）。
 
-After upgrading or downgrading any dependencies, you may then want to run the tests again for all packages in your build (including direct and indirect dependencies) to check for incompatibilities:
+在升级或降级任何依赖项之后，你可能希望为构建（包括直接和间接依赖）的所有包运行测试以检查不兼容性:
 
    ```
    $ go test all
    ```
+
 
 ## How to Prepare for a Release
 
