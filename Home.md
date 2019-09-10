@@ -432,12 +432,12 @@ import "example.com/my/module/mypkg"
 
   * `go mod init` 自动化从[dep, glide, govendor, godep和其他5个先前存在的依赖管理](https://tip.golang.org/pkg/cmd/go/internal/modconv/?m=all#pkg-variables) 转换所需的信息到可以产生一致性构建的`go.mod`文件。
   * 如果创建v2+模块，确保转换后的`go.mod`中的`module`指令包含相应的`/vN`(例如`module foo/v3`)。
-  * Note that if you are importing v2+ modules, you might need to do some manual adjustments after an initial conversion in order to add `/vN` to the `require` statements that `go mod init` generates after translating from a prior dependency manager. See the ["How to Define a Module"](https://github.com/golang/go/wiki/Modules#how-to-define-a-module) section above for more details.
-  * In addition, `go mod init` will not edit your `.go` code to add any required `/vN` to import statements. See the ["Semantic Import versioning"](https://github.com/golang/go/wiki/Modules#semantic-import-versioning) and ["Releasing Modules (v2 or Higher)"](https://github.com/golang/go/wiki/Modules#releasing-modules-v2-or-higher) sections above for the required steps, including some options around community tools to automate the conversion.
+  * 注意，如果要导入v2+模块，则可能需要在初始转换后进行一些手动调整，以便将`/vN`添加到之前的依赖管理转换后`go mod init`生成的`require`语句后。有关详细信息，请参阅上面的["如何定义模块"](https://github.com/golang/go/wiki/Modules#how-to-define-a-module)部分。
+  * 另外，`go mod init`不会编辑你的`.go`代码来为import语句添加任何必需的`/vN`。 请参阅["语义导入版本控制"](https://github.com/golang/go/wiki/Modules#semantic-import-versioning) 和["模块发布 (v2或更版本)"](https://github.com/golang/go/wiki/Modules#releasing-modules-v2-or-higher)章节，介绍了所需的步骤，包括围绕自动转换的的社区工具一些选项。
 
 #### 为旧版本Go和非模块消费者提供依赖性信息
 
-  * Older versions of Go understand how to consume a vendor directory created by `go mod vendor`, as do Go 1.11 and 1.12+ when module mode is disabled. Therefore, vendoring is one way for a module to provide dependencies to older versions of Go that do not fully understand modules, as well as to consumers that have not enabled modules themselves. See the [vendoring FAQ](https://github.com/golang/go/wiki/Modules#how-do-i-use-vendoring-with-modules-is-vendoring-going-away) and the `go` command [documentation](https://tip.golang.org/cmd/go/#hdr-Modules_and_vendoring) for more details.
+  * 较早版本的Go了解如何使用`go mod vendor`创建的vendor目录，当禁用模块模式时，Go 1.11和1.12+也是如此。因此，vendoring是模块为不完全理解模块的旧版Go提供依赖关系的一种方式，也为未启用模块的消费者提供了一种方式。 请参阅[vendoring FAQ](https://github.com/golang/go/wiki/Modules#how-do-i-use-vendoring-with-modules-is-vendoring-going-away)和`go` 命令[文档](https://tip.golang.org/cmd/go/#hdr-Modules_and_vendoring)了解更多详情。
 
 
 #### 更新预先存在的安装说明
