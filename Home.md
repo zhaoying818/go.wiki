@@ -415,31 +415,32 @@ import "example.com/my/module/mypkg"
 
 ## 迁移到模块
 
-This section attempts to briefly enumerate the major decisions to be made when migrating to modules as well as list other migration-related topics. References are generally provided to other sections for more details.
+本节试图简要列举迁移到模块时要做出的主要决策，以及列出其他与迁移相关的主题。 有关详细信息，请参考其他部分。
 
-This material is primarily based on best practices that have emerged from the community as part of the modules experiment; this is therefore a work-in-progress section that will improve over time as the community gains more experience.
+这些材料主要基于作为模块实验的一部分从社区中出现的最佳实践; 因此，这是一个正在进行中的部分，随着社区获得更多经验，该部分将随着时间的推移而改进。
 
-Summary:
+摘要:
 
-* The modules system is designed to allow different packages in the overall Go ecosystem to opt in at different rates.
-* Packages that are already on version v2 or higher have more migration considerations, primarily due to the implications of [Semantic Import versioning](https://github.com/golang/go/wiki/Modules#semantic-import-versioning). 
-* New packages and packages on v0 or v1 have substantially fewer considerations when adopting modules.
-* Modules defined with Go 1.11 can be used by older Go versions (although the exact Go versions depends on the strategy used by the main module and its dependencies, as outlined below).
+* 模块系统旨在允许整个Go生态系统中的不同包可以不同的速率进行引入。
+* 已经在v2或更高版本上的软件包具有更多迁移注意事项，主要是由于[语义导入版本控制](https://github.com/golang/go/wiki/Modules#semantic-import-versioning)的原因。
+* 采用模块时，v0或v1版本以及新软件包的考虑因素要少得多。
+* 使用Go 1.11定义的模块可以由较旧的Go版本使用（尽管确切的Go版本取决于主模块及其依赖关系所使用的策略，如下所述）。
 
-Migration topics:
+迁移主题:
 
-#### Automatic Migration from Prior Dependency Managers
+#### 从先前依赖管理自动迁移
 
-  * `go mod init` automatically translates the required information from [dep, glide, govendor, godep and 5 other pre-existing dependency managers](https://tip.golang.org/pkg/cmd/go/internal/modconv/?m=all#pkg-variables) into a `go.mod `file that produces the equivalent build.
-  * If you are creating a v2+ module, be sure your `module` directive in the converted `go.mod` includes the appropriate `/vN` (e.g., `module foo/v3`).
+  * `go mod init` 自动化从[dep, glide, govendor, godep和其他5个先前存在的依赖管理](https://tip.golang.org/pkg/cmd/go/internal/modconv/?m=all#pkg-variables) 转换所需的信息到可以产生一致性构建的`go.mod`文件。
+  * 如果创建v2+模块，确保转换后的`go.mod`中的`module`指令包含相应的`/vN`(例如`module foo/v3`)。
   * Note that if you are importing v2+ modules, you might need to do some manual adjustments after an initial conversion in order to add `/vN` to the `require` statements that `go mod init` generates after translating from a prior dependency manager. See the ["How to Define a Module"](https://github.com/golang/go/wiki/Modules#how-to-define-a-module) section above for more details.
   * In addition, `go mod init` will not edit your `.go` code to add any required `/vN` to import statements. See the ["Semantic Import versioning"](https://github.com/golang/go/wiki/Modules#semantic-import-versioning) and ["Releasing Modules (v2 or Higher)"](https://github.com/golang/go/wiki/Modules#releasing-modules-v2-or-higher) sections above for the required steps, including some options around community tools to automate the conversion.
 
-#### Providing Dependency Information to Older Versions of Go and Non-Module Consumers
+#### 为旧版本Go和非模块消费者提供依赖性信息
 
   * Older versions of Go understand how to consume a vendor directory created by `go mod vendor`, as do Go 1.11 and 1.12+ when module mode is disabled. Therefore, vendoring is one way for a module to provide dependencies to older versions of Go that do not fully understand modules, as well as to consumers that have not enabled modules themselves. See the [vendoring FAQ](https://github.com/golang/go/wiki/Modules#how-do-i-use-vendoring-with-modules-is-vendoring-going-away) and the `go` command [documentation](https://tip.golang.org/cmd/go/#hdr-Modules_and_vendoring) for more details.
 
-#### Updating Pre-Existing Install Instructions
+
+#### 更新预先存在的安装说明
 
   * Pre-modules, it is common for install instructions to include `go get -u foo`. If you are publishing a module `foo`, consider dropping the `-u` in instructions for modules-based consumers.
      * `-u` asks the `go` tool to upgrade all the direct and indirect dependencies of `foo`. 
@@ -451,7 +452,7 @@ Migration topics:
      * When module mode is enabled in the `go` tool, `vendor` is not strictly required when consuming a module (given the information contained in `go.mod` and the cryptographic checksums in `go.sum`), but some pre-existing install instructions assume the `go` tool will use `vendor` by default. See the [vendoring FAQ](https://github.com/golang/go/wiki/Modules#how-do-i-use-vendoring-with-modules-is-vendoring-going-away) for more details.
   * Install instructions that include `go get foo/...` might have issues in some cases (see discussion in [#27215](https://github.com/golang/go/issues/27215#issuecomment-427672781)).
 
-#### Avoid Breaking Existing Import Paths 
+#### 避免破坏现有的导入路径
 
 A module declares its identity in its `go.mod` via the `module` directive, such as `module github.com/my/module`. All packages within the module must be imported by any module-aware consumer with import paths that match the module's declared module path (either exactly for a root package, or with the module path as a prefix of the import path). The `go` command reports an `unexpected module path` error if there is a mismatch between an import path vs. the corresponding module's declared module path.
 
@@ -469,11 +470,11 @@ Overall, this is similar to the pre-modules enforcement of a canonical import pa
 
 Import path comments are obsoleted by the go.mod file's module statement.
 
-#### Incrementing the Major Version When First Adopting Modules with v2+ Packages
+#### 首次采用模块的v2+软件包增加主要版本
 
 * If you have packages that have already been tagged v2.0.0 or higher before adopting modules, then the recommended best practice is to increment the major version when first adopting modules. For example, if you are on `v2.0.1` and have not yet adopted modules, then you would use `v3.0.0` for the first release that adopts modules. See the ["Releasing Modules (v2 or Higher)"](https://github.com/golang/go/wiki/Modules#releasing-modules-v2-or-higher) section above for more details.
 
-#### v2+ Modules Allow Multiple Major Versions Within a Single Build
+#### v2 +模块允许单个构建中的多个主要版本
 
 * If a module is on v2 or higher, an implication is that multiple major versions can be in a single build (e.g., `foo` and `foo/v3` might end up in a single build).
   * This flows naturally from the rule that "packages with different import paths are different packages".
@@ -481,12 +482,13 @@ Import path comments are obsoleted by the go.mod file's module statement.
   * This approach helps with multiple aspects of the modules system, including helping with diamond dependency problems, gradual migration to new versions within large code bases, and allowing a major version to be implemented as a shim around a different major version.
 * See the "Avoiding Singleton Problems" section of https://research.swtch.com/vgo-import or [#27514](https://github.com/golang/go/issues/27514) for some related discussion.
 
-#### Modules Consuming Non-Module Code
+
+#### 使用非模块代码的模块
 
   * Modules are capable of consuming packages that have not yet opted into modules, with the appropriate package version information recorded in the importing module's `go.mod`.  Modules can consume packages that do not yet have any proper semver tags. See FAQ [below](https://github.com/golang/go/wiki/Modules#can-a-module-consume-a-package-that-has-not-opted-in-to-modules) for more details.
   * Modules can also import a v2+ package that has not opted into modules. It will be recorded with an `+incompatible` suffix if the imported v2+ package has valid semver tags. See FAQ [below](https://github.com/golang/go/wiki/Modules#can-a-module-consume-a-v2-package-that-has-not-opted-into-modules-what-does-incompatible-mean) for more details.
   
-#### Non-Module Code Consuming Modules
+#### 非模块代码使用模块
 
   * **Non-module code consuming v0 and v1 modules**:  
      * Code that has not yet opted in to modules can consume and build v0 and v1 modules (without any requirement related to the Go version used).
@@ -497,7 +499,7 @@ Import path comments are obsoleted by the go.mod file's module statement.
 
     * Go versions prior to 1.9.7 and 1.10.3 can consume v2+ modules if the v2+ module was created following the "Major subdirectory" approach outlined in the ["Releasing Modules (v2 or Higher)"](https://github.com/golang/go/wiki/Modules#releasing-modules-v2-or-higher) section.
 
-#### Strategies for Authors of Pre-Existing v2+ Packages
+#### 预先存在v2+包的作者策略
 
 For authors of pre-existing v2+ packages considering opting in to modules, one way to summarize the alternative approaches is as a choice between three top-level strategies . Each choice then has follow-on decisions and variations (as outlined above). These alternative top-level strategies are:
 
