@@ -403,17 +403,17 @@ import "example.com/my/module/mypkg"
 
 有关这些备选方案的更深入讨论，请参阅https://research.swtch.com/vgo-module。
 
-### Publishing a release
+### 发布release版本
 
-A new module version may be published by pushing a tag to the repository that contains the module source code. The tag is formed by concatenating two strings: a *prefix* and a *version*.
+可以通过将标签推送到包含模块源代码的仓库来发布新模块版本。标签是通过连接两个字符串形成的：*前缀*和*版本*。
 
-The *version* is the semantic import version for the release. It should be chosen by following the rules of [semantic import versioning](#semantic-import-versioning).
+*版本*是该版本的语义导入版本。 应该遵循以下[语义化导入版本](#semantic-import-versioning)规则来选择。
 
-The *prefix* indicates where a module is defined within a repository. If the module is defined at the root of the repository, the prefix is empty, and the tag is just the version. However, in [multi-module repositories](#faqs--multi-module-repositories), the prefix distinguishes versions for different modules. The prefix is the directory within the repository where the module is defined. If the repository follows the major subdirectory pattern described above, the prefix does not include the major version suffix.
+*前缀*表示在仓库中定义模块的位置。 如果模块在仓库的根目录中定义，则前缀为空，标签只是版本。 但是，在[多模块仓库](#faqs--multi-module-repositories)中，前缀区分不同模块的版本。前缀是仓库中定义模块的目录。 如果仓库遵循上述主要子目录模式，则前缀不包括主要版本后缀。
 
-For example, suppose we have a module `example.com/repo/sub/v2`, and we want to publish version `v2.1.6`. The repository root corresponds to `example.com/repo`, and the module is defined in `sub/v2/go.mod` within the repository. The prefix for this module is `sub/`. The full tag for this release should be `sub/v2.1.6`.
+例如，假设我们有一个模块 `example.com/repo/sub/v2`，我们想要发布版本`v2.1.6`。 仓库根对应于`example.com/repo`，模块在仓库中的`sub/v2/go.mod`中定义。该模块的前缀是`sub/`。 此版本的完整标签应为`sub/v2.1.6`。
 
-## Migrating to Modules
+## 迁移到模块
 
 This section attempts to briefly enumerate the major decisions to be made when migrating to modules as well as list other migration-related topics. References are generally provided to other sections for more details.
 
