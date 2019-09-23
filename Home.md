@@ -442,33 +442,31 @@ import "example.com/my/module/mypkg"
 
 #### 更新预先存在的安装说明
 
-  * Pre-modules, it is common for install instructions to include `go get -u foo`. If you are publishing a module `foo`, consider dropping the `-u` in instructions for modules-based consumers.
-     * `-u` asks the `go` tool to upgrade all the direct and indirect dependencies of `foo`. 
-	 * A module consumer might choose to run `go get -u foo` later, but there are more benefits of ["High Fidelity Builds"](https://github.com/golang/proposal/blob/master/design/24301-versioned-go.md#update-timing--high-fidelity-builds) if `-u` is not part of the initial install instructions. See ["How to Upgrade and Downgrade Dependencies"](https://github.com/golang/go/wiki/Modules#how-to-upgrade-and-downgrade-dependencies) for more details.
-     * `go get -u foo` does still work, and can still be a valid choice for install instructions.
-  * In addition, `go get foo` is not strictly needed for a module-based consumer. 
-     * Simply adding an import statement `import "foo"` is sufficient. (Subsequent commands like `go build` or `go test` will automatically download `foo` and update `go.mod` as needed).
-  * Module-based consumers will not use a `vendor` directory by default. 
-     * When module mode is enabled in the `go` tool, `vendor` is not strictly required when consuming a module (given the information contained in `go.mod` and the cryptographic checksums in `go.sum`), but some pre-existing install instructions assume the `go` tool will use `vendor` by default. See the [vendoring FAQ](https://github.com/golang/go/wiki/Modules#how-do-i-use-vendoring-with-modules-is-vendoring-going-away) for more details.
-  * Install instructions that include `go get foo/...` might have issues in some cases (see discussion in [#27215](https://github.com/golang/go/issues/27215#issuecomment-427672781)).
+  * 在模块前，安装说明通常包含`go get -u foo`。 如果要发布模块`foo`，请考虑在针对基于模块的使用者的说明中删除`-u`。
+     * `-u`要求`go`工具升级`foo`的所有直接和间接依赖关系。
+	 * 模块使用者可以选择稍后再运行`go get -u foo`，但是["High Fidelity Builds"](https://github.com/golang/proposal/blob/master/design/24301-versioned-go.md#update-timing--high-fidelity-builds)这样做有更多好处，如果`-u'不是初始安装说明的一部分。 详情参见["How to Upgrade and Downgrade Dependencies"](https://github.com/golang/go/wiki/Modules#how-to-upgrade-and-downgrade-dependencies)。
+     * `go get -u foo`仍然有效，并且仍然可以作为安装说明的有效选择。
+  * 另外，对于基于模块的使用者来说，并不一定需要`go get foo`。 
+     * 只需添加一个导入语句`import "foo"` 就足够了。 （后续的命令，例如go build或go test将自动下载foo并根据需要更新go.mod）。
+  * 默认情况下，基于模块的使用者将不使用`vendor`目录。
+     * 如果在`go`工具中启用了模块模式，则在使用模块时（严格根据`go.mod`中包含的信息和`go.sum`中的加密校验和进行比较），`vendor`是非必须的，但某些现有的安装说明假定 `go` 工具默认情况下将使用`vendor`。详见[vendoring FAQ](https://github.com/golang/go/wiki/Modules#how-do-i-use-vendoring-with-modules-is-vendoring-going-away)。
+  * 在某些情况下，安装包含`go get foo/...`的说明可能会出现问题(详见[#27215](https://github.com/golang/go/issues/27215#issuecomment-427672781)中的讨论)。
 
 #### 避免破坏现有的导入路径
 
-A module declares its identity in its `go.mod` via the `module` directive, such as `module github.com/my/module`. All packages within the module must be imported by any module-aware consumer with import paths that match the module's declared module path (either exactly for a root package, or with the module path as a prefix of the import path). The `go` command reports an `unexpected module path` error if there is a mismatch between an import path vs. the corresponding module's declared module path.
+模块通过`module`指令（例如`module github.com/my/module`）在其go.mod中声明其身份。 任何模块支持的使用者都必须使用与模块声明的模块路径匹配的导入路径（确切地说是针对根软件包，或将模块路径作为导入路径的前缀）导入模块内的所有软件包。如果导入路径与相应模块的声明模块路径不匹配，那么`go`命令将报告`unexpected module path`错误。
 
-When adopting modules for a pre-existing set of packages, care should be taken to avoid breaking existing import paths used by existing consumers, unless you are incrementing your major version when adopting modules. 
+在为一组预先存在的软件包采用模块时，应注意避免破坏现有使用者使用的现有导入路径，除非在采用模块时增加主版本。
 
-For example, if your pre-existing README has been telling consumers to use `import "gopkg.in/foo.v1"`, and if you then adopt modules with a v1 release, your initial `go.mod` should almost certainly read `module gopkg.in/foo.v1`.  If you wanted to move away from using `gopkg.in`, that would be a breaking change for your current consumers. One approach would be to change to something like `module github.com/repo/foo/v2` if you later move to v2.
+例如，如果之前存在的README文件一直在告诉消费者使用`import "gopkg.in/foo.v1"`，然后如果采用模块到v1版本，那么最初的`go.mod`应该几乎可以读为 `module gopkg.in/foo.v1`。 如果您想放弃使用`gopkg.in`，那对当前的消费者来说将是一个巨大的改变。 一种方法是，如果您后来转到v2，则更改为类似`module github.com/repo/foo/v2`之类的东西。
 
-Note that module paths and import paths are case-sensitive. Changing a module from `github.com/Sirupsen/logrus` to `github.com/sirupsen/logrus` for example is a breaking change for consumers, even if GitHub automatically forwards from one repository name to the new repository name.
+请注意，模块路径和导入路径区分大小写。例如，将模块从`github.com/Sirupsen/logrus`更改为`github.com/sirupsen/logrus`对消费者来说是重大更改，即使GitHub自动从一个存储库名称转发到新的存储库名称。
 
-After you have adopted modules, changing your module path in your `go.mod` is a breaking change.
+在采用模块之后，更改`go.mod`中的模块路径是一项重大更改。
 
-Overall, this is similar to the pre-modules enforcement of a canonical import path via ["import path comments"](https://golang.org/cmd/go/#hdr-Import_path_checking), which are also sometimes called "import pragmas" or "import path enforcement".  As an example, the package `go.uber.org/zap` is currently hosted at `github.com/uber-go/zap`, but uses an import path comment [next to the package declaration]((https://github.com/uber-go/zap/blob/8a2ee5670ced5d94154bf385dc6a362722945daf/doc.go#L113)) that triggers an error for any pre-modules consumer using the wrong github-based import path:
+总的来说，这类似于通过 ["import path comments"](https://golang.org/cmd/go/#hdr-Import_path_checking)对规范导入路径的模块前强制实施，有时也称为"import pragmas"或"import path enforcement"。 例如，软件包`go.uber.org/zap`当前托管在`github.com/uber-go/zap`，但是使用导入路径注释[在软件包声明旁边]((https://github.com/uber-go/zap/blob/8a2ee5670ced5d94154bf385dc6a362722945daf/doc.go#L113))对于基于github的导入路径如`package zap // import "go.uber.org/zap"`的预模块使用者会触发一个错误。
 
-`package zap // import "go.uber.org/zap"`
-
-Import path comments are obsoleted by the go.mod file's module statement.
+go.mod文件的module语句已淘汰了导入路径注释。
 
 #### 首次采用模块的v2+软件包增加主要版本
 
