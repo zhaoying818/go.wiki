@@ -174,7 +174,7 @@ Modules记录精确的依赖性求并创建可复制的构建。
 
 *每个包由单个目录中的一个或多个go源文件组成。
 
-模块必须根据[semver](https://semver.org/)进行语义版本化，通常采用'v(major)(minor)(patch)`的形式，如'v0.1.0`、'v1.2.3`或'v1.5.0-rc.1`。前导`v`是必需的。如果使用git，则发布[tag](https://git-scm.com/book/en/v2/git-basics-taging)并提交其版本。公共和私有模块存储库和代理正变得可用(请参阅[下面的FAQ](https://github.com/golang/go/wiki/Modules#are-there-always-on-module-repositories-and-enterprise-proxies)。
+模块必须根据[semver](https://semver.org/)进行语义版本化，通常采用`v(major)(minor)(patch)`的形式，如`v0.1.0`、`v1.2.3`或`v1.5.0-rc.1`。前导`v`是必需的。如果使用git，则发布[tag](https://git-scm.com/book/en/v2/git-basics-taging)并提交其版本。公共和私有模块存储库和代理正变得可用(请参阅[下面的FAQ](https://github.com/golang/go/wiki/Modules#are-there-always-on-module-repositories-and-enterprise-proxies)。
 
 ### go.mod
 
