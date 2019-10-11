@@ -470,32 +470,32 @@ go.mod文件的module语句已淘汰了导入路径注释。
 
 #### 首次采用模块的v2+软件包增加主要版本
 
-* If you have packages that have already been tagged v2.0.0 or higher before adopting modules, then the recommended best practice is to increment the major version when first adopting modules. For example, if you are on `v2.0.1` and have not yet adopted modules, then you would use `v3.0.0` for the first release that adopts modules. See the ["Releasing Modules (v2 or Higher)"](https://github.com/golang/go/wiki/Modules#releasing-modules-v2-or-higher) section above for more details.
+* 如果您在采用模块之前已将其软件包标记为V2.0.0或更高版本，则建议的最佳实践是在首次采用模块时增加主要版本。例如，如果您使用的是`v2.0.1`版本，但尚未采用模块，则对于采用模块的第一个发行版，应使用`v3.0.0`版本。查看 ["Releasing Modules (v2 or Higher)"](https://github.com/golang/go/wiki/Modules#releasing-modules-v2-or-higher) 章节获取更多信息。
 
-#### v2 +模块允许单个构建中的多个主要版本
+#### v2+模块允许单个构建中的多个主要版本
 
-* If a module is on v2 or higher, an implication is that multiple major versions can be in a single build (e.g., `foo` and `foo/v3` might end up in a single build).
-  * This flows naturally from the rule that "packages with different import paths are different packages".
-  * When this happens, there will be multiple copies of package-level state (e.g., package-level state for `foo` and package-level state for `foo/v3`) as well as each major version will run its own `init` function.
-  * This approach helps with multiple aspects of the modules system, including helping with diamond dependency problems, gradual migration to new versions within large code bases, and allowing a major version to be implemented as a shim around a different major version.
-* See the "Avoiding Singleton Problems" section of https://research.swtch.com/vgo-import or [#27514](https://github.com/golang/go/issues/27514) for some related discussion.
+* 如果某个模块在V2或更高版本上，则意味着多个主要版本可以位于一个内部版本中（例如，`foo`和`foo/v3`可能会在单个内部版本中结束）。
+  * 这自然源于"具有不同导入路径的包是不同的包"的规则。
+  * 发生这种情况时，将有多个软件包级别状态的副本（例如，`foo`的软件包级别状态和`foo/v3`的软件包级别状态），并且每个主要版本都将运行其自己的`init`方法。
+  * 这种方法有助于模块系统的多个方面，包括帮助解决钻石依赖问题，在大型代码库中逐步迁移到新版本，以及允许将主要版本实现为围绕其他主要版本的补充。
+* 查看https://research.swtch.com/vgo-import的"Avoiding Singleton Problems"或[#27514](https://github.com/golang/go/issues/27514)获取相关讨论。
 
 
 #### 使用非模块代码的模块
 
-  * Modules are capable of consuming packages that have not yet opted into modules, with the appropriate package version information recorded in the importing module's `go.mod`.  Modules can consume packages that do not yet have any proper semver tags. See FAQ [below](https://github.com/golang/go/wiki/Modules#can-a-module-consume-a-package-that-has-not-opted-in-to-modules) for more details.
-  * Modules can also import a v2+ package that has not opted into modules. It will be recorded with an `+incompatible` suffix if the imported v2+ package has valid semver tags. See FAQ [below](https://github.com/golang/go/wiki/Modules#can-a-module-consume-a-v2-package-that-has-not-opted-into-modules-what-does-incompatible-mean) for more details.
+  * 模块能够使用尚未采用模块的软件包，并在导入模块的`go.mod`中记录适当的软件包版本信息。模块可以使用尚没有适当的semver标签的软件包。 有关更多信息，请参见FAQ [below](https://github.com/golang/go/wiki/Modules#can-a-module-consume-a-package-that-has-not-opted-in-to-modules)获取更多解答。
+  * 模块也可以导入未选择模块的v2+软件包。如果导入的v2+软件包具有有效的semver标签，则将以`+incompatible`后缀记录。请参见FAQ [below](https://github.com/golang/go/wiki/Modules#can-a-module-consume-a-v2-package-that-has-not-opted-into-modules-what-does-incompatible-mean) 获取更多细节。
   
 #### 非模块代码使用模块
 
-  * **Non-module code consuming v0 and v1 modules**:  
-     * Code that has not yet opted in to modules can consume and build v0 and v1 modules (without any requirement related to the Go version used).
+  * **非模块代码使用v0和v1模块**:  
+     * 尚未选择使用模块的代码可以使用和构建v0和v1模块（与使用的Go版本无关）。
 
-  * **Non-module code consuming v2+ modules**:
+  * **非模块代码使用v2+模块**:
   
-    * Go versions 1.9.7+, 1.10.3+ and 1.11 have been updated so that code built with those releases can properly consume v2+ modules without requiring modification of pre-existing code as described in the ["Semantic Import versioning"](https://github.com/golang/go/wiki/Modules#semantic-import-versioning) and ["Releasing Modules (v2 or Higher)"](https://github.com/golang/go/wiki/Modules#releasing-modules-v2-or-higher) sections above.
+    * Go版本1.9.7+，1.10.3+和1.11已更新，因此使用这些发行版构建的代码可以正确使用v2+模块，而无需按照上述章节["Semantic Import versioning"](https://github.com/golang/go/wiki/Modules#semantic-import-versioning)和["Releasing Modules (v2 or Higher)"](https://github.com/golang/go/wiki/Modules#releasing-modules-v2-or-higher)中所述修改现有代码。
 
-    * Go versions prior to 1.9.7 and 1.10.3 can consume v2+ modules if the v2+ module was created following the "Major subdirectory" approach outlined in the ["Releasing Modules (v2 or Higher)"](https://github.com/golang/go/wiki/Modules#releasing-modules-v2-or-higher) section.
+    * 如果按照["Releasing Modules (v2 or Higher)"](https://github.com/golang/go/wiki/Modules#releasing-modules-v2-or-higher)中概述的"主要子目录"方法创建了v2+模块，则1.9.7和1.10.3之前的Go版本可以使用v2+模块。
 
 #### 预先存在v2+包的作者策略
 
