@@ -344,7 +344,7 @@ import "example.com/my/module/mypkg"
 
 `go get foo`更新到最新版本的`foo`。 `go get foo`相当于`go get foo @latest` —— 换句话说，如果没有指定`@`版本，`@latest`是默认值。
 
-在本节中，"latest"是带有[semver]（https://semver.org/）标记的最新版本，如果没有semver标记，则是最新的已知commit提交。 除非存储库中没有其他semver标记，否则预发布标记不会被选为"最新"([详细信息](https://golang.org/cmd/go/#hdr-Module_aware_go_get))。
+在本节中，"latest"是带有[semver](https://semver.org/)标记的最新版本，如果没有semver标记，则是最新的已知commit提交。 除非存储库中没有其他semver标记，否则预发布标记不会被选为"最新"([详细信息](https://golang.org/cmd/go/#hdr-Module_aware_go_get))。
 
 一个常见的错误是认为`go get -u foo`只能获得`foo`的最新版本。 实际上，`go get -u foo`或`go get -u foo@latest`中的`-u`意味着_也可以_获取`foo`的直接和间接依赖_所有_的最新版本。 升级`foo`的一个常见起点是运行`go get foo`或`go get foo@latest`而不用`-u`（一切正常后，再考虑`go get -u=patch foo`，`go get -u=patch`，`go get -u foo`或`go get -u`）。
 
