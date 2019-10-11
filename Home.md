@@ -499,19 +499,18 @@ go.mod文件的module语句已淘汰了导入路径注释。
 
 #### 预先存在v2+包的作者策略
 
-For authors of pre-existing v2+ packages considering opting in to modules, one way to summarize the alternative approaches is as a choice between three top-level strategies . Each choice then has follow-on decisions and variations (as outlined above). These alternative top-level strategies are:
+对于考虑使用模块的预先存在的v2+软件包的作者，总结替代方法的一种方法是在三种顶级策略之间进行选择。每个选择都有后续的决定和变化（如上所述）。 这些替代的顶级策略是：
 
-1. **Require clients to use Go versions 1.9.7+, 1.10.3+, or 1.11+**. 
+1. **要求客户端使用Go版本1.9.7+，1.10.3+或1.11+**。
 
-    The approach uses the "Major Branch" approach and relies on the "minimal module awareness" that was backported to 1.9.7 and 1.10.3. See the ["Semantic Import versioning"](https://github.com/golang/go/wiki/Modules#semantic-import-versioning) and ["Releasing Modules (v2 or Higher)"](https://github.com/golang/go/wiki/Modules#releasing-modules-v2-or-higher) sections above for more details.
+    该方法使用"主要分支"方法，并依赖"最小模块感知"，该感知被反向移植到1.9.7和1.10.3。 请参阅["Semantic Import versioning"](https://github.com/golang/go/wiki/Modules#semantic-import-versioning) 和["Releasing Modules (v2 or Higher)"](https://github.com/golang/go/wiki/Modules#releasing-modules-v2-or-higher)章节获取更多细节。
 
-2. **Allow clients to use even older Go versions like Go 1.8**. 
+2. **允许客户端使用像1.8的更老Go版本**. 
 
-    This approach uses the "Major Subdirectory" approach and involves creating a subdirectory such as `/v2` or `/v3`. See the ["Semantic Import versioning"](https://github.com/golang/go/wiki/Modules#semantic-import-versioning) and ["Releasing Modules (v2 or Higher)"](https://github.com/golang/go/wiki/Modules#releasing-modules-v2-or-higher) sections above for more details.
+    该方法使用"主要子目录"方法，涉及创建子目录，例如`/v2`或`/v3`。请参阅["Semantic Import versioning"](https://github.com/golang/go/wiki/Modules#semantic-import-versioning) 和["Releasing Modules (v2 or Higher)"](https://github.com/golang/go/wiki/Modules#releasing-modules-v2-or-higher)章节获取更多细节。
+3. **等待使用模块**.  
 
-3. **Wait on opting in to modules**.  
-
-    In this strategy, things continue to work with client code that has opted in to modules as well as with client code that has not opted in to modules. As time goes by, Go versions 1.9.7+, 1.10.3+, and 1.11+ will be out for an increasingly longer time period, and at some point in the future, it becomes more natural or client-friendly to require Go versions 1.9.7+/1.10.3+/1.11+, and at that point in time, you can implement strategy 1 above (requiring Go versions 1.9.7+, 1.10.3+, or 1.11+) or even strategy 2 above (though if you are ultimately going to go with strategy 2 above in order to support older Go versions like 1.8, then that is something you can do now).
+    在此策略中，使用模块的客户端代码以及未使用模块的客户端代码一起使用。随着时间的流逝，Go版本1.9.7+，1.10.3+和1.11+的发布时间将越来越长，并且在将来的某个时候，要求Go版本变得更加自然或对客户友好1.9.7+/1.10.3+/1.11 +，此时，您可以实施以上策略1（需要Go版本1.9.7+，1.10.3+或1.11+），甚至可以实施以上策略2（但是如果最终要采用上述策略2来支持1.8等旧版Go，那么您现在就可以这样做）。
   
 ## Additional Resources
 
